@@ -1,0 +1,6 @@
+{
+  "name": "rebarcalc-bbs-steel-weight",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}

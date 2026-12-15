@@ -1,0 +1,125 @@
+/* RebarCalc layout on top of the shared Open MSME style.css. */
+[hidden] { display:none !important; }
+.scroll { overflow-x:auto; }
+.fine { font-size:.82rem; color:var(--ink-3); margin:6px 0 10px; }
+.fine code { font-family:var(--mono); background:var(--surface-2); padding:1px 4px; border-radius:4px; }
+.sub3 { font-size:.95rem; margin:22px 0 8px; }
+.empty { color:var(--ink-3); text-align:center; }
+.mid { text-align:center !important; }
+.u { font-family:var(--mono); font-size:.72em; font-weight:400; color:var(--ink-3); }
+section.card { margin-bottom:22px; }
+section.card h2 { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px; }
+.step { font-family:var(--mono); font-size:.68rem; font-weight:500; color:var(--ink-3);
+  border:1px solid var(--line); border-radius:999px; padding:2px 8px; }
+
+/* the scope warning sits above everything and reads as a warning */
+.note.bad { border-left-color:var(--bad); color:var(--ink-2); }
+.note.warn-note { border-left-color:var(--warn); color:var(--ink-2); }
+.note.ok-note { border-left-color:var(--ok); color:var(--ink-2); }
+.note ul { margin:8px 0 0; padding-left:20px; }
+.note li { margin:3px 0; }
+.scope { margin:22px 0 0; font-size:.9rem; }
+#status .note:first-child { margin-top:0; }
+
+/* editable tables */
+.breakdown input[type=text] { padding:7px 9px; font-size:.88rem; min-width:0; }
+.breakdown td { vertical-align:top; }
+.bendtab td, .bendtab th { padding:7px 6px; }
+.bendtab .mult { width:5.5em; text-align:right; font-family:var(--mono); }
+.bendtab .src { width:100%; }
+.bendtab input.bad { border-color:var(--bad); outline:2px solid var(--bad); outline-offset:1px; }
+.bendtab input[type=checkbox] { width:18px; height:18px; accent-color:var(--ok); }
+.badge { display:inline-block; margin-left:8px; font-family:var(--mono); font-size:.66rem;
+  padding:2px 7px; border-radius:999px; border:1px solid var(--line-2); color:var(--ink-3); white-space:nowrap; }
+.badge.none { border-color:var(--bad); color:var(--bad); }
+.badge.unver { border-color:var(--warn); color:var(--warn); }
+.badge.ok { border-color:var(--ok); color:var(--ok); }
+
+.sched td { padding:8px 5px; }
+.sched .mk input { width:5.5em; }
+.sched .dia input { width:4.5em; text-align:right; font-family:var(--mono); }
+.sched .sm input { width:4em; text-align:right; font-family:var(--mono); }
+.sched select { font-size:.86rem; padding:7px 8px; min-width:13em; }
+.sched .dims { min-width:16em; }
+.dim { display:inline-block; margin:0 8px 4px 0; }
+/* the label text sits above its box, not beside it */
+.dim label { display:flex; flex-direction:column; gap:2px; font-size:.68rem; color:var(--ink-3); font-family:var(--mono); }
+.dim input { width:6em; text-align:right; font-family:var(--mono); }
+.rm { font:inherit; font-size:.78rem; cursor:pointer; background:none; border:1px solid var(--line-2);
+  color:var(--ink-3); border-radius:6px; padding:5px 9px; white-space:nowrap; }
+.rm:hover { color:var(--bad); border-color:var(--bad); }
+
+/* results */
+.stamp { font-family:var(--mono); font-size:.62rem; letter-spacing:.08em; vertical-align:middle;
+  border:1px solid var(--bad); color:var(--bad); border-radius:4px; padding:2px 6px; margin-left:8px; }
+.perdia td, .bbs td, .perdia th, .bbs th { white-space:nowrap; }
+.bbs { font-size:.84rem; }
+.bbs tfoot td { border-top:1px solid var(--line-2); }
+.bbs tfoot tr.sub td { color:var(--ink-2); font-size:.84rem; }
+.bbs tfoot tr.total td, .perdia tr.total td { font-weight:700; border-top:2px solid var(--line-2); }
+.failrow td { color:var(--bad); white-space:normal; }
+.field.basis { margin-top:22px; padding-top:16px; border-top:1px solid var(--line); max-width:34em; }
+.field.basis select { font-size:.88rem; }
+
+.bbs-head { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-bottom:12px; }
+.bbs-title { font-weight:700; font-size:1rem; }
+.bbs-meta { display:flex; align-items:center; gap:8px; flex:1 1 18em; }
+.bbs-meta label { font-size:.8rem; color:var(--ink-3); white-space:nowrap; }
+.bbs-meta input { flex:1 1 auto; }
+.bbs-stamp { font-family:var(--mono); font-size:.72rem; color:var(--bad); border:1px solid var(--bad);
+  border-radius:6px; padding:4px 9px; }
+.bbs-foot-note { margin-top:10px; }
+
+@media (max-width:620px){
+  .sched select { min-width:10em; }
+  .dim input { width:5em; }
+}
+
+/* ------------------------------------------------------------------ print
+   The schedule is a working document that goes to the bar-bender, so it has to
+   survive A4. Fixed column widths mean no column can run off the page, and no
+   bar row is allowed to break across a page. The DRAFT stamp and any refused
+   bar print with it: a schedule that printed as if it were complete would be
+   the most dangerous thing this tool could do. */
+@page { size:A4 portrait; margin:12mm; }
+@media print {
+  .topbar, .hero, .scope, #table-card, #sched-card, .prose, .foot,
+  .btnrow, .field.basis, .themer { display:none !important; }
+  body { background:#fff; font-size:10pt; }
+  .wrap { max-width:none; padding:0; }
+  section.card { border:none; padding:0; margin:0 0 8mm; background:none; }
+  section.card h2 { font-size:12pt; margin:0 0 4mm; }
+  .step, .rm { display:none; }
+  .scroll { overflow:visible !important; }
+  .result-primary { border:1px solid #999; background:none; padding:3mm 4mm; margin-bottom:5mm;
+    break-inside:avoid; page-break-inside:avoid; }
+  .result-primary .v { font-size:16pt; color:#000; }
+  .note { break-inside:avoid; page-break-inside:avoid; }
+  #bbs-card { break-before:auto; }
+
+  table.breakdown { width:100%; table-layout:fixed; border-collapse:collapse; }
+  table.breakdown th, table.breakdown td { overflow-wrap:anywhere; }
+  thead { display:table-header-group; }          /* repeat the header on page 2+ */
+  tfoot { display:table-row-group; }             /* totals stay after the last row */
+  tr { break-inside:avoid; page-break-inside:avoid; }
+
+  .bbs { font-size:7.6pt; }
+  .bbs th, .bbs td { padding:3px 2px; white-space:normal; }
+  .bbs col.c-mark, .bbs th:nth-child(1) { width:7%; }
+  .bbs th:nth-child(2) { width:19%; }
+  .bbs th:nth-child(3) { width:6%; }
+  .bbs th:nth-child(4) { width:6.5%; }
+  .bbs th:nth-child(5) { width:10%; }
+  .bbs th:nth-child(6) { width:9%; }
+  .bbs th:nth-child(7) { width:9%; }
+  .bbs th:nth-child(8) { width:11%; }
+  .bbs th:nth-child(9) { width:10.5%; }
+  .bbs th:nth-child(10) { width:11%; }
+  .perdia { font-size:9pt; }
+  .bbs-meta label { display:none; }
+  .bbs-meta input { border:none; padding:0; font-weight:600; font-size:11pt; }
+  /* The provenance note is long and may flow onto the next page; forcing it to
+     stay whole only buys a near-empty page. */
+  .bbs-foot-note { font-size:7pt; color:#333; }
+  .stamp, .bbs-stamp { color:#000; border-color:#000; }
+}

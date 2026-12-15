@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>RebarCalc — bar bending schedule &amp; steel weight · Open MSME</title>
+  <meta name="description" content="Cutting lengths, bend deductions and steel weight per diameter for RCC bar bending schedules — unit weight derived from d²/162, printable BBS, free and offline for contractors and bar-benders in India.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="RebarCalc — bar bending schedule &amp; steel weight · Open MSME">
+  <meta property="og:description" content="Enter bar shapes and dimensions, get cutting lengths and steel weight per diameter, and print a bar bending schedule. Bend deductions stay yours to verify.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">rebarcalc</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Construction · India</div>
+        <h1>Bar bending schedule &amp; steel weight</h1>
+        <p class="lede">Enter the bar shapes and dimensions from your drawing. Get cutting lengths, steel weight per diameter and a printable bar bending schedule — all in millimetres, all arithmetic shown.</p>
+        <div class="who">
+          <span class="pill">RCC contractors &amp; bar-benders</span>
+          <span class="pill">Site engineers</span>
+          <span class="pill reg">IS 1786 · IS 2502</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+
+      <section class="note bad scope" id="scope">
+        <b>What this tool is and is not.</b>
+        It computes quantities and cutting lengths <em>from the dimensions you type in</em>. It is
+        <b>not a structural design tool</b>: it does not size a member, choose a bar, check a lap or
+        set a cover. <b>Your engineer's drawing and bar bending schedule govern.</b> A wrong cutting
+        length means wrongly fabricated rebar for a structural element, so check every figure here
+        against the drawing before anyone cuts steel. Bend deductions and hook lengths are read from
+        <b>IS 2502</b> and are <b>not supplied with this tool</b> — you enter them below.
+      </section>
+
+      <!-- ============================ 1. the bend table ============================ -->
+      <section class="card" id="table-card">
+        <h2>1 · Bend deductions and hook lengths <span class="step">your data</span></h2>
+        <p class="fine">
+          These are <b>code table values</b>, not arithmetic — they come out of <b>IS 2502 (Code of
+          practice for bending and fixing of bars for concrete reinforcement)</b> and off your bar
+          bending schedule. This tool ships with <b>no values</b>, because an authoritative-looking
+          wrong deduction is worse than an empty box. Enter each one in multiples of the bar
+          diameter <code>d</code>, write down where you got it, and tick it off.
+          <b>The standard governs, not this tool.</b>
+        </p>
+
+        <div class="scroll">
+          <table class="breakdown bendtab">
+            <thead>
+              <tr>
+                <th>Bend / hook</th>
+                <th class="num">Value <span class="u">× d</span></th>
+                <th>Where this value came from</th>
+                <th class="mid">Verified</th>
+              </tr>
+            </thead>
+            <tbody id="bend-rows"></tbody>
+          </table>
+        </div>
+
+        <div class="btnrow">
+          <button class="btn ghost" id="load-trade" type="button">Load common trade multiples (unverified)</button>
+          <button class="btn ghost" id="clear-table" type="button">Clear all values</button>
+        </div>
+        <p class="fine" id="trade-note"></p>
+      </section>
+
+      <!-- ============================ 2. the schedule ============================= -->
+      <section class="card" id="sched-card">
+        <h2>2 · Bars on the drawing <span class="step">all lengths in millimetres (mm)</span></h2>
+        <p class="fine">
+          One line per bar mark. Dimensions are measured <b>along the centre line of the bar</b>, in
+          <b>mm</b>, exactly as marked on the drawing. <span id="shape-conv"></span>
+        </p>
+
+        <div class="scroll">
+          <table class="breakdown sched">
+            <thead>
+              <tr>
+                <th>Mark</th>
+                <th>Shape</th>
+                <th class="num">Ø <span class="u">mm</span></th>
+                <th>Dimensions <span class="u">mm</span></th>
+                <th class="num">Bars /<br>member</th>
+                <th class="num">Members</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="sched-rows"></tbody>
+          </table>
+        </div>
+        <datalist id="dias"></datalist>
+
+        <div class="btnrow">
+          <button class="btn ghost" id="add-row" type="button">+ Add bar mark</button>
+          <button class="btn ghost" id="load-example" type="button">Load worked example</button>
+        </div>
+      </section>
+
+      <!-- ============================ 3. the result =============================== -->
+      <section class="card" id="out-card">
+        <h2>3 · Steel required</h2>
+
+        <div id="status"></div>
+
+        <div class="result-primary">
+          <div class="k">Total steel <span id="draft-stamp" class="stamp" hidden>DRAFT</span></div>
+          <div class="v" id="total-kg">—</div>
+          <div class="sub" id="total-sub">Add a bar mark to begin.</div>
+        </div>
+
+        <h3 class="sub3">Per diameter <span class="u">the steel order</span></h3>
+        <div class="scroll">
+          <table class="breakdown perdia">
+            <thead>
+              <tr>
+                <th class="num">Ø <span class="u">mm</span></th>
+                <th class="num">Bars</th>
+                <th class="num">Total length <span class="u">m</span></th>
+                <th class="num">Unit weight <span class="u">kg/m</span></th>
+                <th class="num">Weight <span class="u">kg</span></th>
+              </tr>
+            </thead>
+            <tbody id="perdia-rows"><tr><td colspan="5" class="empty">—</td></tr></tbody>
+          </table>
+        </div>
+
+        <div class="field basis">
+          <label for="basis">Unit weight basis</label>
+          <select id="basis">
+            <option value="trade" selected>d² / 162 — the constant the trade uses</option>
+            <option value="exact">(π/4)·d²·ρ / 10⁶ — derived from area and density</option>
+          </select>
+          <p class="fine" id="basis-note"></p>
+        </div>
+      </section>
+
+      <!-- ============================ 4. the BBS ================================== -->
+      <section class="card" id="bbs-card">
+        <h2>4 · Bar bending schedule</h2>
+        <div id="bbs-head" class="bbs-head" hidden>
+          <div class="bbs-title">Bar bending schedule</div>
+          <div class="bbs-meta">
+            <label for="job">Job / member</label>
+            <input type="text" id="job" maxlength="80" placeholder="e.g. Plinth beam PB-1, grid A1–A4">
+          </div>
+          <div class="bbs-stamp" id="bbs-draft" hidden>DRAFT — unverified bend data</div>
+        </div>
+        <div class="scroll">
+          <table class="breakdown bbs">
+            <thead>
+              <tr>
+                <th>Mark</th>
+                <th>Shape</th>
+                <th class="num">Ø<br><span class="u">mm</span></th>
+                <th class="num">Nos.</th>
+                <th class="num">Straight<br><span class="u">mm</span></th>
+                <th class="num">Hooks<br><span class="u">+mm</span></th>
+                <th class="num">Bends<br><span class="u">−mm</span></th>
+                <th class="num">Cutting<br>length <span class="u">mm</span></th>
+                <th class="num">Total<br>length <span class="u">m</span></th>
+                <th class="num">Weight<br><span class="u">kg</span></th>
+              </tr>
+            </thead>
+            <tbody id="bbs-rows"><tr><td colspan="10" class="empty">—</td></tr></tbody>
+            <tfoot id="bbs-foot"></tfoot>
+          </table>
+        </div>
+        <p class="fine bbs-foot-note">
+          Cutting length = straight segments + hook allowances − bend deductions. Lengths round to the
+          nearest whole millimetre, weights to the nearest gram, ties away from zero; totals are the
+          sum of the rounded rows, so this schedule adds up exactly down the page.
+          <span id="print-source"></span>
+        </p>
+        <div class="btnrow">
+          <button class="btn ghost" id="print" type="button">Print / Save PDF (A4)</button>
+        </div>
+      </section>
+
+      <!-- ============================ explainer =================================== -->
+      <section class="prose">
+        <h2>Where the unit weight comes from</h2>
+        <p>
+          The one number in this tool you do not have to take on trust is the unit weight. It is not a
+          table value — it falls out of the bar's own geometry, so a bar-bender can check it on site
+          with nothing but a calculator:
+        </p>
+        <pre><code>cross-section area   = (π/4) × d²                     mm²
+volume of one metre  = area × 1000 mm                  mm³
+mass of one metre    = volume × 7850 kg/m³ ÷ 10⁹       kg   (1 mm³ = 10⁻⁹ m³)
+                     = (π/4) × d² × 7850 ÷ 10⁶         kg/m
+                     = d² ÷ 162.196                    kg/m</code></pre>
+        <p>
+          The trade rounds that divisor to <code>162</code> and writes it as <b>d²/162</b>. The two
+          differ by about <b>0.12 %</b>, with <code>d²/162</code> the heavier of the two — on a
+          10-tonne order, roughly 12 kg. Both are offered above; the schedule names which one it used.
+          Worked for a 12 mm bar: <code>12² ÷ 162 = 0.889 kg/m</code>, against
+          <code>0.888 kg/m</code> from the derivation.
+        </p>
+        <p>
+          <b>ρ = 7850 kg/m³</b> is the conventional density of steel used for reinforcement weight.
+          Nominal masses per metre are also tabulated in <b>IS 1786</b> for high strength deformed
+          steel bars; where your supplier's or the standard's tabulated mass differs from the formula,
+          the figure on the test certificate is the one you are paying for.
+        </p>
+
+        <h2>How a cutting length is built up</h2>
+        <p>
+          A bent bar is shorter than the sum of the dimensions on the drawing. The drawing gives the
+          outside shape; the steel runs round the inside of each bend, so every bend gives a little
+          length back. That give-back is the <b>bend deduction</b>, and a <b>hook</b> adds length at
+          the end. So:
+        </p>
+        <pre><code>cutting length = straight segments + hook allowances − bend deductions</code></pre>
+        <p>
+          The straight segments come from your dimensions. The deductions and hook lengths come from
+          <b>IS 2502</b> and from the engineer's schedule — this tool holds whatever you enter in
+          step 1 and nothing more. Enter them as multiples of <code>d</code>, and the tool multiplies
+          by the diameter of each bar.
+        </p>
+        <p>
+          <b>Nothing is assumed.</b> If a bar turns through a bend whose value you have not entered,
+          the tool says so and gives that bar <em>no</em> cutting length. It never treats a missing
+          deduction as zero, and it never leaves the bar out of the schedule quietly — a schedule
+          that silently drops a bar reads as complete when it is not.
+        </p>
+        <p>
+          A bar whose dimensions cannot be fabricated is refused the same way: if a leg is no longer
+          than the deduction charged against it, or the deductions come to more than the bar, you get
+          the arithmetic and the reason instead of a number someone would cut to.
+        </p>
+
+        <h2>The closed stirrup convention</h2>
+        <p>
+          Schedules differ on how a stirrup is measured. This tool measures it <b>on the stirrup's own
+          centre line</b>, from the member size and the clear cover:
+        </p>
+        <pre><code>a = width − 2 × cover − d
+b = depth − 2 × cover − d
+cutting length = 2 (a + b) + 2 hooks − 3 × (90° deduction) − 2 × (135° deduction)</code></pre>
+        <p>
+          Some schedules measure outside-to-outside instead, and some charge four 90° corners rather
+          than three plus two hook bends. <b>Check which convention your drawing uses</b> before you
+          rely on this figure. The convention is stated here, in the tool and in the README so you can
+          reconcile it against your own schedule in one reading.
+        </p>
+
+        <h2>Scope and accuracy</h2>
+        <details class="assumptions" open>
+          <summary>What this tool does not do</summary>
+          <p><b>It does not design anything.</b> Bar size, spacing, cover, lap length, development
+            length, curtailment and anchorage are the structural engineer's. This tool takes them as
+            given and does arithmetic.</p>
+          <p><b>It does not supply IS 2502 values.</b> No bend deduction, hook length, mandrel
+            diameter or minimum bend radius is shipped. The "common trade multiples" button loads
+            multiples widely used on Indian sites; they are <b>not attributed to IS 2502</b> or any
+            published table, they are marked unverified, and output stays stamped
+            <b>DRAFT</b> until you confirm each one against the standard.</p>
+          <p><b>It does not vary the deduction by bar size.</b> On real work the bend deduction
+            follows the mandrel, and the mandrel is bigger for bigger bars. This tool applies one
+            multiple of <code>d</code> per bend angle across every diameter. If your standard gives
+            different multiples by bar size, run the schedule once per group of sizes.</p>
+          <p><b>It does not price steel</b>, add rolling-margin tolerance, add a wastage or lap
+            allowance, or optimise cutting from stock lengths. The weight it gives is the net weight
+            of the bars as scheduled.</p>
+          <p><b>It does not check that your drawing is right</b>, and it cannot tell you that a bar is
+            missing from the schedule you typed.</p>
+          <p><b>Nothing leaves this browser.</b> There is no server, no account and no network call.
+            Your bend table and schedule are saved in <em>this browser on this machine only</em> —
+            they are not synced to your phone, another laptop, or anyone else's device, and clearing
+            site data deletes them.</p>
+        </details>
+        <div class="note">
+          Named standards: <b>IS 1786</b> (high strength deformed steel bars for concrete
+          reinforcement) and <b>IS 2502</b> (bending and fixing of bars for concrete reinforcement).
+          They are named because they govern this work. No clause number, table number or tabulated
+          value from either is quoted here — get them from the standard itself.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/isdata.js"></script>
+  <script src="assets/rebar.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
